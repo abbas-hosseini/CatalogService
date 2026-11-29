@@ -17,8 +17,9 @@ public class AccountController {
     private final CaptchaService captcha;
     private final AttemptLimiter limiter;
     private final UserAccounts accounts;
-    public AccountController(CaptchaService captcha, AttemptLimiter limiter, UserAccounts accounts) {
-        this.captcha = captcha;this.limiter = limiter;this.accounts = accounts;
+    private final SecurityAuditService audit;
+    public AccountController(CaptchaService captcha, AttemptLimiter limiter, UserAccounts accounts, SecurityAuditService audit) {
+        this.captcha = captcha;this.limiter = limiter;this.accounts = accounts;this.audit = audit;
     }
     @GetMapping("/api/auth/csrf")
     public Map<String, String> csrf(CsrfToken token) { return Map.of("headerName", token.getHeaderName(), "token", token.getToken()); }
@@ -46,6 +47,7 @@ public class AccountController {
     public Map<String, String> password(@AuthenticationPrincipal UserPrincipal user, @Valid @RequestBody PasswordRequest body, HttpServletRequest request) {
         if (!limiter.allow("password:" + user.id(), 5, 600_000)) throw new CatalogException(429, "تلاش‌های تغییر رمز زیاد است؛ ده دقیقه بعد دوباره تلاش کنید.");
         accounts.changePassword(user, body.currentPassword(), body.newPassword(), body.confirmation());
+        audit.passwordChanged(user, request.getRemoteAddr());
         request.getSession().invalidate();SecurityContextHolder.clearContext();
         return Map.of("message", "رمز تغییر کرد. برای ادامه با رمز جدید وارد شوید.");
     }

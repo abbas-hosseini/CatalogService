@@ -2,14 +2,17 @@ package com.example.webapp.security;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
 public class AccessController {
     private final AccessControl access;
-    public AccessController(AccessControl access) { this.access = access; }
+    private final SecurityAuditService audit;
+    public AccessController(AccessControl access, SecurityAuditService audit) { this.access = access;this.audit = audit; }
 
     @GetMapping("/api/access/me") public AccessControl.MyAccess mine() { return access.mine(); }
     @GetMapping("/api/admin/permissions") public List<Permissions.Group> permissions() { return Permissions.GROUPS; }
@@ -26,15 +29,31 @@ public class AccessController {
                              @NotNull Boolean enabled, @NotNull @Size(max = 100) Set<@NotNull @Positive Long> roleIds) {}
 
     @PostMapping("/api/admin/roles") @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Long> createRole(@Valid @RequestBody RoleRequest r) { return Map.of("id", access.saveRole(null, r.name(), r.description(), r.permissions())); }
+    public Map<String, Long> createRole(@AuthenticationPrincipal UserPrincipal user, @Valid @RequestBody RoleRequest r, HttpServletRequest request) {
+        var id = access.saveRole(null, r.name(), r.description(), r.permissions());
+        audit.adminAction(user, "ROLE_CREATE", r.name(), request.getRemoteAddr());
+        return Map.of("id", id);
+    }
     @PutMapping("/api/admin/roles/{id}")
-    public Map<String, Long> updateRole(@PathVariable long id, @Valid @RequestBody RoleRequest r) { return Map.of("id", access.saveRole(id, r.name(), r.description(), r.permissions())); }
+    public Map<String, Long> updateRole(@AuthenticationPrincipal UserPrincipal user, @PathVariable long id, @Valid @RequestBody RoleRequest r, HttpServletRequest request) {
+        var saved = access.saveRole(id, r.name(), r.description(), r.permissions());
+        audit.adminAction(user, "ROLE_UPDATE", r.name(), request.getRemoteAddr());
+        return Map.of("id", saved);
+    }
     @DeleteMapping("/api/admin/roles/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteRole(@PathVariable long id) { access.deleteRole(id); }
+    public void deleteRole(@AuthenticationPrincipal UserPrincipal user, @PathVariable long id, HttpServletRequest request) {
+        access.deleteRole(id);
+        audit.adminAction(user, "ROLE_DELETE", "role:" + id, request.getRemoteAddr());
+    }
     @PostMapping("/api/admin/users") @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Long> createUser(@Valid @RequestBody NewUser r) {
-        return Map.of("id", access.createUser(r.username(), r.displayName(), r.email(), r.password(), r.confirmation(), r.enabled(), r.roleIds()));
+    public Map<String, Long> createUser(@AuthenticationPrincipal UserPrincipal user, @Valid @RequestBody NewUser r, HttpServletRequest request) {
+        var id = access.createUser(r.username(), r.displayName(), r.email(), r.password(), r.confirmation(), r.enabled(), r.roleIds());
+        audit.adminAction(user, "USER_CREATE", r.username(), request.getRemoteAddr());
+        return Map.of("id", id);
     }
     @PutMapping("/api/admin/users/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateUser(@PathVariable long id, @Valid @RequestBody UpdateUser r) { access.updateUser(id, r.displayName(), r.email(), r.enabled(), r.roleIds()); }
+    public void updateUser(@AuthenticationPrincipal UserPrincipal user, @PathVariable long id, @Valid @RequestBody UpdateUser r, HttpServletRequest request) {
+        access.updateUser(id, r.displayName(), r.email(), r.enabled(), r.roleIds());
+        audit.adminAction(user, "USER_UPDATE", "user:" + id, request.getRemoteAddr());
+    }
 }
