@@ -2,21 +2,21 @@
 <html lang="fa" dir="rtl" data-theme="classic">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>کاربران و نقش‌ها | شایستگی</title>
+  <title>مدیریت کاربران و دسترسی‌ها | شایستگی</title>
   <link rel="preload" href="/fonts/vazirmatn/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/auth.css"><link rel="stylesheet" href="/access.css">
-  <script src="/themes.js?v=20261123" defer></script><script src="/auth.js?v=20261123-themes" defer></script><script src="/access.js?v=20261123-themes" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=20261205-search-home"><link rel="stylesheet" href="/auth.css"><link rel="stylesheet" href="/access.css">
+  <script src="/themes.js?v=20261123" defer></script><script src="/auth.js?v=20261123-themes" defer></script><script src="/access.js?v=20261205-access-menu" defer></script>
 <link rel="stylesheet" href="/themes.css?v=20261123"></head>
 <body class="account-page">
-  <header class="account-header"><a href="/" class="auth-brand"><span class="brand-symbol">ش</span><strong>شایستگی</strong></a><div class="page-actions"><a href="/" class="button secondary">بازگشت به سامانه</a><a href="/account.html" class="button secondary">پروفایل من</a></div></header>
+  <header class="account-header"><a href="/" class="auth-brand"><span class="brand-symbol">ش</span><strong>شایستگی</strong></a><div class="page-actions"><a href="/#management" class="button secondary">بازگشت به مدیریت سامانه</a><a href="/account.html" class="button secondary">پروفایل من</a></div></header>
   <main class="access-main">
-    <div class="eyebrow">مدیریت دسترسی</div><h1>کاربران و نقش‌ها</h1>
+    <div class="eyebrow">مدیریت سامانه</div><h1>مدیریت کاربران و دسترسی‌ها</h1>
     <p class="auth-intro">مجوزها را به نقش‌ها بدهید و برای هر کاربر یک یا چند نقش انتخاب کنید. دسترسی کاربر، مجموع مجوزهای نقش‌های او است.</p>
     <div id="access-error" class="alert error" role="alert" hidden></div><div id="access-success" class="alert success" role="status" hidden></div>
     <div id="access-loading" class="loading">در حال دریافت اطلاعات…</div>
     <div id="access-panel" hidden>
-      <div class="access-tabs" aria-label="بخش‌های مدیریت دسترسی"><button class="button primary" id="roles-tab" aria-pressed="true">نقش‌ها و مجوزها</button><button class="button secondary" id="users-tab" aria-pressed="false">کاربران</button></div>
-      <section class="data-panel"><div class="toolbar"><h2 id="access-list-title">نقش‌ها و مجوزها</h2><button id="access-add" class="button primary">ایجاد نقش</button></div><div id="access-list" class="table-wrap"></div></section>
+      <div class="access-tabs" aria-label="بخش‌های مدیریت دسترسی"><button class="button primary" id="users-tab" aria-pressed="true">مدیریت کاربران</button><button class="button secondary" id="roles-tab" aria-pressed="false">نقش‌ها و سطوح دسترسی</button></div>
+      <section class="data-panel"><div class="toolbar"><h2 id="access-list-title">مدیریت کاربران</h2><button id="access-add" class="button primary">ایجاد کاربر</button></div><div id="access-list" class="table-wrap"></div></section>
       <p class="form-hint">نقش «مدیر سامانه» دسترسی کامل دارد و قابل تغییر یا حذف نیست. حداقل یک مدیر فعال باید باقی بماند. کاربران بدون نقش فقط به پروفایل شخصی خود دسترسی دارند.</p>
     </div>
   </main>
