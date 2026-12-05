@@ -1,0 +1,136 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl" data-theme="classic">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123d46"><title>شایستگی | مدیریت سرمایه انسانی</title>
+  <link rel="preload" href="/fonts/vazirmatn/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/auth.css"><link rel="stylesheet" href="/employee.css"><link rel="stylesheet" href="/assessment.css"><link rel="stylesheet" href="/training.css?v=20261117"><script src="/themes.js?v=20261123" defer></script><script src="/auth.js?v=20261123-themes" defer></script><script src="/employee-fields.js?v=20261117-assessment-score" defer></script><link rel="stylesheet" href="/employee-search.css?v=20261117"><script src="/employee-search.js?v=20261117" defer></script><link rel="stylesheet" href="/job-tree.css?v=20261123"><script src="/job-tree.js?v=20261123" defer></script><script src="/app.js?v=20261123-course-import" defer></script><script src="/employee-import.js?v=20261117-assessment-score" defer></script><script src="/assessment-details.js" defer></script><script src="/training-record.js?v=20261117" defer></script>
+  <script src="/job-import.js?v=20261123" defer></script>
+  <script src="/course-import.js?v=20261123" defer></script>
+<link rel="stylesheet" href="/themes.css?v=20261123"></head>
+<body>
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+  <aside class="sidebar" aria-label="منوی اصلی">
+    <a class="brand" href="#dashboard"><img src="/images.jfif" alt="Logo" class="brand-logo"><span class="brand-symbol">ش</span><span>شایستگی<small>مدیریت سرمایه انسانی</small></span></a>
+    <nav id="navigation"></nav>
+    <div class="sidebar-note"><span class="note-dot"></span><div>هر شایستگی، یک فرصت<small>شناخت بهتر، توسعه هدفمند</small></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">مدیریت سرمایه انسانی <span>/</span> <strong id="breadcrumb">نمای کلی</strong></div><div class="topbar-end"><time id="today"></time><div class="user-controls"><a href="/account.html" id="my-account">پروفایل من</a><button id="logout-button" type="button">خروج</button></div></div></header>
+    <main id="main" tabindex="-1">
+      <div id="load-error" class="alert error" role="alert" hidden></div>
+      <div class="page-header"><div><div class="eyebrow" id="eyebrow">سرمایه انسانی سازمان</div><h1 id="page-title">نمای کلی</h1><p id="page-description"></p></div><div class="page-actions"><button id="import-employees-button" class="button secondary" hidden>ورود از اکسل</button><button id="import-jobs-button" class="button secondary" hidden>ورود مشاغل از اکسل</button><button id="import-courses-button" class="button secondary" hidden>ورود دوره‌ها از اکسل</button><button id="add-button" class="button primary" hidden></button></div></div>
+      <div id="page-content" aria-live="polite"><div class="loading">در حال دریافت اطلاعات…</div></div>
+    </main>
+    <footer>شایستگی <span>سامانه ثبت و مدیریت شایستگی‌های کارکنان</span></footer>
+  </div>
+  <dialog id="job-dialog" class="profile-dialog" aria-labelledby="job-title">
+    <div class="dialog-header"><div><div class="eyebrow">شرایط احراز شغل</div><h2 id="job-title"></h2></div><button class="icon-button" data-close="job-dialog" aria-label="بستن شرایط احراز">×</button></div>
+    <div class="dialog-body"><div id="job-error" class="alert error" role="alert" hidden></div><div id="job-content"></div></div>
+  </dialog>
+  <dialog id="record-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-header"><div><div class="eyebrow">مدیریت اطلاعات</div><h2 id="dialog-title"></h2></div><button type="button" class="icon-button close-dialog" aria-label="بستن فرم">×</button></div>
+    <form id="record-form"><div class="dialog-body"><p id="form-context" class="profile-summary" hidden></p><p id="form-hint" class="form-hint">فیلدهای ستاره‌دار الزامی هستند.</p><div id="form-error" class="alert error" role="alert" hidden></div><div id="form-fields" class="form-grid"></div><section id="training-files-section" class="training-attachments-section" aria-labelledby="training-files-title" hidden>
+        <div class="section-heading"><h3 id="training-files-title">پیوست‌های سابقهٔ آموزشی</h3><span id="training-file-count" role="status"></span></div>
+        <div id="training-files-error" class="alert error" role="alert" hidden></div><button type="button" class="button secondary" id="training-files-retry" hidden>تلاش دوباره برای دریافت پیوست‌ها</button>
+        <div id="training-upload" class="field"><label for="training-files">افزودن فایل‌ها</label><input id="training-files" type="file" multiple aria-describedby="training-files-help"><span id="training-files-help" class="field-help">تا ۱۰ فایل، هر فایل حداکثر ۵ مگابایت. می‌توانید هم‌زمان چند فایل انتخاب کنید یا در چند مرحله فایل اضافه کنید. افزودن و حذف پیوست‌ها همراه با ذخیرهٔ سابقه اعمال می‌شود.</span></div>
+        <div id="training-attachments"></div>
+      </section></div>
+      <div class="dialog-footer"><button type="submit" class="button primary" id="save-button">ذخیره اطلاعات</button><button type="button" class="button secondary close-dialog">انصراف</button></div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" class="small-dialog" aria-labelledby="delete-title">
+    <div class="dialog-header"><h2 id="delete-title">حذف اطلاعات</h2><button class="icon-button" data-close="delete-dialog" aria-label="بستن">×</button></div>
+    <div class="dialog-body"><p id="delete-description"></p><p class="muted">این عمل قابل بازگشت نیست. رکوردهای دارای وابستگی حذف نمی‌شوند.</p><div id="delete-error" class="alert error" role="alert" hidden></div></div>
+    <div class="dialog-footer"><button class="button danger" id="confirm-delete">حذف رکورد</button><button class="button secondary" data-close="delete-dialog">انصراف</button></div>
+  </dialog>
+  <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-title"><div class="dialog-header"><div><div class="eyebrow">پرونده کارمند</div><h2 id="profile-title"></h2></div><button class="icon-button" data-close="profile-dialog" aria-label="بستن پرونده">×</button></div><div class="dialog-body" id="profile-content"></div></dialog>
+  <dialog id="score-sheet-dialog" class="score-sheet-dialog" aria-labelledby="score-sheet-title">
+    <div class="dialog-header"><div><div class="eyebrow">ارزشیابی کارکنان</div><h2 id="score-sheet-title">ورود نمرات شایستگی</h2></div><button type="button" class="icon-button" data-close="score-sheet-dialog" aria-label="بستن جدول نمرات">×</button></div>
+    <form id="score-sheet-form" novalidate>
+      <div class="dialog-body">
+        <div class="field score-sheet-employee"><label for="score-sheet-employee">کارمند</label><select id="score-sheet-employee" required></select></div>
+        <p id="score-sheet-hint" class="form-hint">نمرهٔ هر شایستگی را از ۰ تا ۱۰۰ وارد کنید. با Enter یا Tab به خانهٔ بعد بروید. تاریخ نمرات جدید یا تغییرکرده، امروز ثبت می‌شود.</p>
+        <div id="score-sheet-error" class="alert error" role="alert" hidden></div>
+        <div class="data-panel">
+          <div class="toolbar"><label class="search-box"><input id="score-sheet-search" type="search" placeholder="جست‌وجوی شایستگی یا کد…" aria-label="جست‌وجوی شایستگی در جدول نمرات"></label><span id="score-sheet-progress" class="record-count" role="status"></span></div>
+          <div id="score-sheet-table"></div>
+        </div>
+        <p class="score-sheet-note">خانهٔ خالی یعنی بدون نمره؛ با پاک‌کردن نمرهٔ قبلی و ذخیره، آن نمره همراه با جزئیات و همهٔ پیوست‌های ارزیابی حذف می‌شود. برای افزودن جزئیات به نمرهٔ جدید، ابتدا نمره را ذخیره کنید. نمرهٔ صفر با خانهٔ خالی متفاوت است.</p>
+      </div>
+      <div class="dialog-footer"><button type="submit" class="button primary" id="score-sheet-save">ذخیره نمرات</button><button type="button" class="button secondary" data-close="score-sheet-dialog">انصراف</button></div>
+    </form>
+  </dialog>
+  <dialog id="assessment-dialog" class="assessment-dialog" aria-labelledby="assessment-title">
+    <div class="dialog-header"><div><div class="eyebrow">سابقهٔ ارزیابی</div><h2 id="assessment-title">جزئیات و پیوست‌ها</h2></div><button type="button" class="icon-button" data-assessment-close aria-label="بستن جزئیات ارزیابی">×</button></div>
+    <form id="assessment-form" novalidate>
+      <div class="dialog-body">
+        <p id="assessment-summary" class="muted assessment-summary"></p>
+        <p id="assessment-loading" class="muted" role="status">در حال دریافت اطلاعات…</p>
+        <div id="assessment-error" class="alert error" role="alert" hidden></div>
+        <div id="assessment-content" hidden>
+          <div class="form-grid">
+            <div class="field"><label for="assessment-strengths">نقاط قوت</label><textarea id="assessment-strengths" maxlength="5000" aria-describedby="assessment-strengths-error" placeholder="نقاط قوت این ارزیابی را بنویسید…"></textarea><span class="field-help">اختیاری؛ حداکثر ۵۰۰۰ کاراکتر</span><span class="field-error" id="assessment-strengths-error"></span></div>
+            <div class="field"><label for="assessment-weaknesses">نقاط ضعف</label><textarea id="assessment-weaknesses" maxlength="5000" aria-describedby="assessment-weaknesses-error" placeholder="نقاط ضعف این ارزیابی را بنویسید…"></textarea><span class="field-help">اختیاری؛ حداکثر ۵۰۰۰ کاراکتر</span><span class="field-error" id="assessment-weaknesses-error"></span></div>
+            <div class="field full"><label for="assessment-notes">یادداشت</label><textarea id="assessment-notes" maxlength="2000" aria-describedby="assessment-notes-error"></textarea><span class="field-error" id="assessment-notes-error"></span></div>
+          </div>
+          <section class="assessment-attachment-section" aria-labelledby="assessment-files-title">
+            <div class="section-heading"><h3 id="assessment-files-title">پیوست‌های ارزیابی</h3><span id="assessment-file-count" role="status"></span></div>
+            <div id="assessment-upload" class="field"><label for="assessment-files">افزودن فایل‌ها</label><input id="assessment-files" type="file" multiple aria-describedby="assessment-files-help"><span id="assessment-files-help" class="field-help">حداکثر ۱۰ پیوست، هر فایل تا ۵ مگابایت. می‌توانید چند فایل انتخاب کنید یا در چند مرحله فایل اضافه کنید. افزودن و حذف پیوست‌ها پس از زدن دکمهٔ ذخیره اعمال می‌شود.</span></div>
+            <div id="assessment-attachments"></div>
+          </section>
+        </div>
+      </div>
+      <div class="dialog-footer"><button type="submit" id="assessment-save" class="button primary">ذخیره جزئیات و پیوست‌ها</button><button type="button" class="button secondary" data-assessment-close>بستن</button></div>
+    </form>
+  </dialog>
+  <dialog id="employee-import-dialog" class="employee-import-dialog" aria-labelledby="employee-import-title">
+    <div class="dialog-header"><div><div class="eyebrow">ثبت گروهی کارمندان</div><h2 id="employee-import-title">ورود کارمندان از اکسل</h2></div><button type="button" class="icon-button" data-close="employee-import-dialog" aria-label="بستن ورود اکسل">×</button></div>
+    <div class="dialog-body">
+      <p class="form-hint">۱. قالب را دریافت و تکمیل کنید. ۲. فایل را بررسی کنید. ۳. پس از بررسی پیش‌نمایش، ثبت را تأیید کنید.</p>
+      <a class="button secondary" href="/templates/employees-import.xlsx" download>دریافت قالب اکسل</a>
+      <p class="import-guide">فقط برگهٔ اول خوانده می‌شود. کد پرسنلی، نام و نام خانوادگی الزامی‌اند؛ بقیهٔ ستون‌ها اختیاری‌اند و فایل‌های قبلی نیز پذیرفته می‌شوند. تاریخ تولد، شروع به کار و استخدام را به‌صورت متن شمسی مانند ۱۴۰۳/۰۱/۰۱ وارد کنید. برای حفظ صفرهای ابتدای کد، قالب سلول را Text قرار دهید.</p>
+      <p class="import-guide">مدرک تحصیلی، جنسیت و آخرین درجه دریایی را از فهرست‌های قالب انتخاب کنید. تخصص و سطح سازمانی را از گزینه‌های اطلاعات پایه در قالب انتخاب کنید؛ کد یا عنوان دقیق گزینه نیز پذیرفته می‌شود. پس از تغییر اطلاعات پایه، قالب تازه دریافت کنید. سابقه دریایی (سال) عدد بین ۰ و ۱۰۰ با حداکثر دو رقم اعشار است. راهنمای همهٔ ستون‌ها در برگهٔ «راهنما» آمده است.</p>
+      <div class="field"><label for="employee-import-file">فایل اکسل</label><input id="employee-import-file" type="file" accept=".xlsx,.xls" aria-describedby="employee-import-help"><span class="field-help" id="employee-import-help">xlsx یا xls، حداکثر ۵ مگابایت و ۱۰۰۰ ردیف اطلاعات.</span></div>
+      <p class="import-guide">این بخش کارمندان جدید را ثبت می‌کند. کدهای تکراری و ردیف‌های نامعتبر باید در فایل اصلاح شوند؛ تا رفع همهٔ خطاها هیچ ردیفی ذخیره نمی‌شود. سمت‌های هر فرد را پس از ورود، در پروندهٔ او تعیین کنید.</p>
+      <div id="employee-import-error" class="alert error" role="alert" hidden></div>
+      <p id="employee-import-status" role="status"></p>
+      <label id="employee-import-filter-label" class="import-error-filter" hidden><input id="employee-import-errors-only" type="checkbox"> فقط ردیف‌های دارای خطا</label>
+      <div id="employee-import-results"></div>
+    </div>
+    <div class="dialog-footer"><button type="button" id="employee-import-preview" class="button secondary">بررسی فایل و پیش‌نمایش</button><button type="button" id="employee-import-save" class="button primary" disabled>تأیید و ثبت کارمندان</button><button type="button" class="button secondary" data-close="employee-import-dialog">انصراف</button></div>
+  </dialog>
+  <dialog id="job-import-dialog" class="employee-import-dialog" aria-labelledby="job-import-title">
+    <div class="dialog-header"><div><div class="eyebrow">ثبت گروهی مشاغل</div><h2 id="job-import-title">ورود مشاغل از اکسل</h2></div><button type="button" class="icon-button" data-close="job-import-dialog" aria-label="بستن ورود مشاغل از اکسل">×</button></div>
+    <div class="dialog-body">
+      <p class="form-hint">۱. قالب را دریافت و تکمیل کنید. ۲. فایل را بررسی کنید. ۳. پس از بررسی پیش‌نمایش، ثبت را تأیید کنید.</p>
+      <a class="button secondary" href="/templates/jobs-import.xlsx" download>دریافت قالب اکسل مشاغل</a>
+      <p class="import-guide">فقط برگهٔ اول خوانده می‌شود. کد شغل، عنوان شغل و شرکت الزامی‌اند؛ کد شغل بالادست و توضیحات اختیاری‌اند. شرکت باید از قبل تعریف شده باشد؛ کد، عنوان دقیق یا گزینهٔ «کد — عنوان» شرکت پذیرفته می‌شود.</p>
+      <p class="import-guide">کد بالادست باید مربوط به شغلی در همین شرکت باشد؛ می‌تواند از مشاغل موجود یا هر ردیف همین فایل باشد. ترتیب ردیف‌ها مهم نیست. برای شغل اصلی، کد بالادست را خالی بگذارید. کدها را با قالب Text وارد کنید تا صفرهای ابتدایی حفظ شوند.</p>
+      <div class="field"><label for="job-import-file">فایل اکسل مشاغل</label><input id="job-import-file" type="file" accept=".xlsx,.xls" aria-describedby="job-import-help"><span class="field-help" id="job-import-help">xlsx یا xls، حداکثر ۵ مگابایت و ۱۰۰۰ ردیف اطلاعات.</span></div>
+      <p class="import-guide">این بخش فقط مشاغل جدید را ثبت می‌کند. کد شغل در کل سامانه یکتا است. تا رفع همهٔ خطاها هیچ ردیفی ذخیره نمی‌شود؛ ثبت نهایی، همهٔ ردیف‌ها را دوباره بررسی می‌کند.</p>
+      <div id="job-import-error" class="alert error" role="alert" hidden></div>
+      <p id="job-import-status" role="status"></p>
+      <label id="job-import-filter-label" class="import-error-filter" hidden><input id="job-import-errors-only" type="checkbox"> فقط ردیف‌های دارای خطا</label>
+      <div id="job-import-results"></div>
+    </div>
+    <div class="dialog-footer"><button type="button" id="job-import-preview" class="button secondary">بررسی فایل و پیش‌نمایش</button><button type="button" id="job-import-save" class="button primary" disabled>تأیید و ثبت مشاغل</button><button type="button" class="button secondary" data-close="job-import-dialog">انصراف</button></div>
+  </dialog>
+  <dialog id="course-import-dialog" class="employee-import-dialog" aria-labelledby="course-import-title">
+    <div class="dialog-header"><div><div class="eyebrow">ثبت گروهی دوره‌های آموزشی</div><h2 id="course-import-title">ورود دوره‌ها از اکسل</h2></div><button type="button" class="icon-button" data-close="course-import-dialog" aria-label="بستن ورود دوره‌ها از اکسل">×</button></div>
+    <div class="dialog-body">
+      <p class="form-hint">۱. قالب را دریافت و تکمیل کنید. ۲. فایل را بررسی کنید. ۳. پس از بررسی پیش‌نمایش، ثبت را تأیید کنید.</p>
+      <a class="button secondary" href="/templates/courses-import.xlsx" download>دریافت قالب اکسل دوره‌ها</a>
+      <p class="import-guide">کد دوره، عنوان دوره و مدت دوره (ساعت) الزامی‌اند. برگزارکننده و توضیحات اختیاری‌اند. فقط برگهٔ اول خوانده می‌شود؛ هر ردیف یک دورهٔ جدید است.</p>
+      <p class="import-guide">مدت دوره باید بیشتر از صفر و حداکثر ۱۰۰۰۰ ساعت با حداکثر دو رقم اعشار باشد؛ مانند ۱۲٫۵. ارقام فارسی و انگلیسی پذیرفته می‌شوند. کدها را با قالب Text وارد کنید تا صفرهای ابتدایی حفظ شوند.</p>
+      <div class="field"><label for="course-import-file">فایل اکسل دوره‌ها</label><input id="course-import-file" type="file" accept=".xlsx,.xls" aria-describedby="course-import-help"><span class="field-help" id="course-import-help">xlsx یا xls، حداکثر ۵ مگابایت و ۱۰۰۰ ردیف اطلاعات.</span></div>
+      <p class="import-guide">کدهای تکراری پذیرفته نمی‌شوند. تا رفع همهٔ خطاها هیچ ردیفی ذخیره نمی‌شود؛ ثبت نهایی همهٔ ردیف‌ها را دوباره بررسی می‌کند.</p>
+      <div id="course-import-error" class="alert error" role="alert" hidden></div>
+      <p id="course-import-status" role="status"></p>
+      <label id="course-import-filter-label" class="import-error-filter" hidden><input id="course-import-errors-only" type="checkbox"> فقط ردیف‌های دارای خطا</label>
+      <div id="course-import-results"></div>
+    </div>
+    <div class="dialog-footer"><button type="button" id="course-import-preview" class="button secondary">بررسی فایل و پیش‌نمایش</button><button type="button" id="course-import-save" class="button primary" disabled>تأیید و ثبت دوره‌ها</button><button type="button" class="button secondary" data-close="course-import-dialog">انصراف</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
