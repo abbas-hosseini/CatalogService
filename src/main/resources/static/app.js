@@ -50,10 +50,15 @@ const sections = {
   scores: {title:'نمرات شایستگی',singular:'نمره شایستگی',description:'نمرات، نقاط قوت و ضعف و پیوست‌های ارزیابی هر کارمند را مدیریت کنید.',filter:'employeeId',filterRef:'employees',fields:[refField('employeeId','کارمند','employees'),refField('factorId','عامل ارزشیابی','factors'),scoreField('score','نمره شایستگی'),dateField('assessedOn','تاریخ ارزشیابی (میلادی)'),notesField],columns:[['employeeId','کارمند','employees'],['factorId','عامل ارزشیابی','factors'],['score','نمره از ۱۰۰'],['assessedOn','تاریخ ارزشیابی'],['strengths','نقاط قوت'],['weaknesses','نقاط ضعف']]},
   requirements: {title:'شرایط احراز شغل',singular:'شرط احراز',fields:[refField('factorId','عامل ارزشیابی','factors'),scoreField('minimumScore','حداقل نمره لازم'),notesField],columns:[['factorId','عامل ارزشیابی','factors'],['minimumScore','حداقل نمره از ۱۰۰'],['notes','یادداشت']]}
 };
-const state = {section:'dashboard',data:{},search:'',filter:'',page:1,pageSize:12,editing:null,deleting:null,jobId:null,profileId:null,scoreSheet:null,ready:false,busy:false,permissions:[],lookups:{},expandedJobs:new Set(),jobTreeSearchKey:''};
+const state = {section:'employee-search',data:{},search:'',filter:'',page:1,pageSize:12,editing:null,deleting:null,jobId:null,profileId:null,scoreSheet:null,ready:false,busy:false,permissions:[],lookups:{},expandedJobs:new Set(),jobTreeSearchKey:''};
 const $ = id => document.getElementById(id);
 let toastTimer;
 const can = (resource,action='view') => state.permissions.includes(`${resource}.${action}`);
+// Search permission also grants employees.view for reading result profiles.
+const canManageWorkspace = () => state.permissions.some(permission=>!['employee-search.view','employees.view'].includes(permission))
+  || (can('employees')&&!can('employee-search'));
+const canOpenSection = key => key==='management'?canManageWorkspace():can(key);
+const managementPage = {title:'مدیریت سامانه',description:'اطلاعات پایه، پرونده‌های کارکنان و دسترسی کاربران را از این بخش مدیریت کنید.'};
 const canScoreSheet = () => can('scores')&&['create','edit','delete'].some(action=>can('scores',action));
 const canAdd = resource => resource==='scores'?canScoreSheet():can(resource,'create');
 const referenceRows = resource => can(resource)?(state.data[resource]||[]):(state.lookups[resource]||[]);
@@ -93,34 +98,49 @@ async function loadData() {
 }
 
 function renderNavigation() {
-  const link=(key,title)=>can(key)?`<a href="#${key}" class="nav-link ${state.section===key?'active':''}" ${state.section===key?'aria-current="page"':''}>${icon(key==='employee-search'?'search':key)}<span>${title}</span></a>`:'';
-  let html=link('dashboard','نمای کلی')+'<div class="nav-heading">اطلاعات پایه</div>'+['companies','specialities','organizational-levels','factors','jobs','employees','courses'].map(k=>link(k,sections[k].title)).join('')+'<div class="nav-heading">پرونده کارکنان</div>'+['scores','trainings'].map(k=>link(k,sections[k].title)).join('');
+  const managementMode=state.section!=='employee-search'&&canManageWorkspace();
+  document.body.classList.toggle('search-home',!managementMode);
+  $('management-sidebar').hidden=!managementMode;
+  $('search-home-brand').hidden=managementMode;
+  $('management-breadcrumb').hidden=!managementMode;
+  $('open-management').hidden=managementMode||!canManageWorkspace();
+  $('return-to-search').hidden=!managementMode||!can('employee-search');
+  const link=(key,title)=>canOpenSection(key)?`<a href="#${key}" class="nav-link ${state.section===key?'active':''}" ${state.section===key?'aria-current="page"':''}>${icon(key==='employee-search'?'search':key==='management'?'security':key)}<span>${title}</span></a>`:'';
+  let html=link('management','مدیریت سامانه')+link('dashboard','نمای کلی')+'<div class="nav-heading">اطلاعات پایه</div>'+['companies','specialities','organizational-levels','factors','jobs','employees','courses'].map(k=>link(k,sections[k].title)).join('')+'<div class="nav-heading">پرونده کارکنان</div>'+['scores','trainings'].map(k=>link(k,sections[k].title)).join('');
   html+=link('employee-search','جست‌وجوی کارکنان');
-  if(state.permissions.includes('security.manage')) html+='<div class="nav-heading">مدیریت</div><a href="/access.html" class="nav-link">'+icon('security')+'<span>کاربران و نقش‌ها</span></a>';
   $('navigation').innerHTML=html;
+  const canManage=state.permissions.includes('security.manage');
+  $('management-navigation').hidden=!canManage;
+  $('management-navigation').innerHTML=canManage
+    ? '<div class="nav-heading">مدیریت کاربران و دسترسی‌ها</div>'
+      +'<a href="/access.html#users" class="nav-link">'+icon('employees')+'<span>مدیریت کاربران</span></a>'
+      +'<a href="/access.html#roles" class="nav-link">'+icon('security')+'<span>نقش‌ها و سطوح دسترسی</span></a>'
+    : '';
 }
 function render() {
   if(state.ready && $('job-dialog').open) renderJobRequirements();
   if(state.ready && $('profile-dialog').open) openProfile(state.profileId);
   renderNavigation();
-  const config=state.section==='employee-search'?employeeSearchPage:sections[state.section];
+  const config=state.section==='employee-search'?employeeSearchPage:state.section==='management'?managementPage:sections[state.section];
   $('page-title').textContent=config?.title||'نمای کلی'; $('breadcrumb').textContent=config?.title||'نمای کلی';
   $('page-description').textContent=config?.description||'اطلاعات کارکنان و شرایط احراز مشاغل، در یک فضای یکپارچه.';
-  $('eyebrow').textContent=config?'مدیریت اطلاعات سازمان':'سرمایه انسانی سازمان';
+  document.title=`${$('page-title').textContent} | شایستگی`;
+  $('eyebrow').textContent=state.section==='employee-search'?'یافتن افراد مناسب':'مدیریت سامانه';
   $('add-button').hidden=!config||!state.ready||!canAdd(state.section);
   $('import-employees-button').hidden=state.section!=='employees'||!state.ready||!can('employees','import');
   $('import-jobs-button').hidden=state.section!=='jobs'||!state.ready||!can('jobs','import');
   $('import-courses-button').hidden=state.section!=='courses'||!state.ready||!can('courses','import');
-  if(config) $('add-button').innerHTML=icon('plus')+(state.section==='scores'?'ورود جدولی نمرات':`ثبت ${config.singular}`);
+  if(sections[state.section]) $('add-button').innerHTML=icon('plus')+(state.section==='scores'?'ورود جدولی نمرات':`ثبت ${config.singular}`);
   if(!state.ready) {
     $('page-content').innerHTML='<div class="loading">دریافت اطلاعات انجام نشد. <button class="button secondary" id="retry-load">تلاش دوباره</button></div>';
     $('retry-load').onclick=initialize; return;
   }
-  if(!can(state.section)) {
-    $('page-content').innerHTML='<div class="empty-state"><h3>دسترسی این بخش برای شما فعال نیست</h3><p>از بخش‌های مجاز در منو استفاده کنید یا برای دریافت دسترسی با مدیر سامانه تماس بگیرید.</p><a class="button secondary" href="/account.html">پروفایل من</a></div>';
+  if(!canOpenSection(state.section)) {
+    $('page-content').innerHTML='<div class="empty-state"><h3>دسترسی این بخش برای شما فعال نیست</h3><p>برای دریافت دسترسی با مدیر سامانه تماس بگیرید.</p><a class="button secondary" href="/account.html">پروفایل من</a></div>';
     return;
   }
   if(state.section==='employee-search')return renderEmployeeSearch();
+  if(state.section==='management')return renderManagementHome();
   if(!config) return renderDashboard();
   const filterTitle=config.filterRef==='companies'?'شرکت':config.filterRef==='employees'?'کارمند':'شغل';
   const filterAll=config.filterRef==='companies'?'همه شرکت‌ها':config.filterRef==='employees'?'همه کارمندان':'همه مشاغل';
@@ -129,6 +149,20 @@ function render() {
   $('search').addEventListener('input',e=>{state.search=e.target.value;state.page=1;renderTable();});
   $('record-filter')?.addEventListener('change',e=>{state.filter=e.target.value;state.page=1;renderTable();});
   renderTable();
+}
+function renderManagementHome() {
+  const groups=[
+    ['اطلاعات پایه',['companies','specialities','organizational-levels','factors','jobs','courses']],
+    ['پرونده کارکنان',['employees','scores','trainings']]
+  ];
+  const card=(href,title,description,symbol)=>`<a class="management-card data-panel" href="${href}"><span class="stat-icon">${icon(symbol)}</span><div><h3>${title}</h3><p>${description}</p></div>${icon('arrow')}</a>`;
+  const group=(title,cards)=>cards?`<section class="management-group" aria-label="${title}"><h2>${title}</h2><div class="management-grid">${cards}</div></section>`:'';
+  $('page-content').innerHTML=
+    (can('dashboard')?group('نمای کلی',card('#dashboard','نمای کلی اطلاعات','آمار و وضعیت تکمیل اطلاعات سازمان','dashboard')):'')
+    +groups.map(([title,keys])=>group(title,keys.filter(key=>can(key)).map(key=>card(`#${key}`,sections[key].title,sections[key].description,key)).join(''))).join('')
+    +(can('security','manage')?group('کاربران و دسترسی‌ها',
+      card('/access.html#users','مدیریت کاربران','ایجاد حساب کاربری و تعیین نقش‌های کاربران','employees')
+      +card('/access.html#roles','نقش‌ها و سطوح دسترسی','تعریف نقش‌ها و مجوز مشاهده و تغییر اطلاعات','security')):'');
 }
 function renderDashboard() {
   const count=key=>state.data[key].length;
@@ -530,7 +564,10 @@ function navigate(){
   let key=location.hash.slice(1);
   if(key==='requirements'){key='jobs';history.replaceState(null,'','#jobs');}
   if(key==='positions'){key='employees';history.replaceState(null,'','#employees');}
-  if(!key||(!Object.hasOwn(sections,key)&&!['dashboard','employee-search'].includes(key)))key=['dashboard','companies','specialities','organizational-levels','factors','jobs','employees','employee-search','courses','scores','trainings'].find(resource=>can(resource))||'dashboard';
+  if(!key||(!Object.hasOwn(sections,key)&&!['dashboard','employee-search','management'].includes(key))){
+    key=can('employee-search')?'employee-search':canManageWorkspace()?'management':'employee-search';
+    history.replaceState(null,'',`#${key}`);
+  }
   state.section=key;
   state.search='';state.filter='';state.page=1;render();
 }

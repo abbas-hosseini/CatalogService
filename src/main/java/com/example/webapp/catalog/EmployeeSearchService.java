@@ -24,6 +24,7 @@ public class EmployeeSearchService {
 
     public Result search(EmployeeSearchRequest request) {
         range(request.ageMin(), request.ageMax(), "سن");
+        range(request.marineExperienceMin(), request.marineExperienceMax(), "سابقه دریایی");
         range(request.experienceMin(), request.experienceMax(), "سابقه");
         range(request.assessmentScoreMin(), request.assessmentScoreMax(), "برآورد موفقیت");
         if (request.specialityId() != null && !repository.exists(Catalog.SPECIALITIES, request.specialityId()))

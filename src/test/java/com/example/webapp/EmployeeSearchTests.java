@@ -114,6 +114,19 @@ class EmployeeSearchTests {
         assertThat(admin.get("/api/employees/search").statusCode()).isEqualTo(200);
     }
 
+    @Test void textSearchCriteriaDistinguishPositiveZeroAndMissingMarineExperienceAndStrictAge() throws Exception {
+        var body = person();body.putAll(Map.of("birthDate", yearsAgo(41), "gender", "MALE", "marineExperience", new BigDecimal("0.01")));
+        long positive = create("employees", body);
+        body = person();body.putAll(Map.of("birthDate", yearsAgo(40), "gender", "MALE", "marineExperience", 2));create("employees", body);
+        body = person();body.putAll(Map.of("birthDate", yearsAgo(41), "gender", "FEMALE", "marineExperience", 2));create("employees", body);
+        body = person();body.putAll(Map.of("birthDate", yearsAgo(41), "gender", "MALE", "marineExperience", 0));
+        long zero = create("employees", body);
+        body = person();body.putAll(Map.of("birthDate", yearsAgo(41), "gender", "MALE"));create("employees", body);
+        assertThat(ids(search(Map.of("ageMin", 41, "gender", "MALE", "marineExperienceMin", "0.01")))).containsExactly(positive);
+        assertThat(ids(search(Map.of("marineExperienceMin", 0, "marineExperienceMax", 0)))).containsExactly(zero);
+        assertThat(ids(search(Map.of("marineExperienceMin", "0.01", "marineExperienceMax", "0.01")))).containsExactly(positive);
+    }
+
     @Test void ageRangeIncludesWholeYearEndpointsAndExcludesFutureAndMissingBirthDates() throws Exception {
         var body = person();body.put("birthDate", yearsAgo(30));long thirty = create("employees", body);
         body = person();body.put("birthDate", yearsAgo(31));long thirtyOne = create("employees", body);
@@ -165,6 +178,8 @@ class EmployeeSearchTests {
             Map.of("experienceMin", 20, "experienceMax", 10), Map.of("experienceMax", 301), Map.of("experienceMin", "1.234"),
             Map.of("assessmentScoreMin", -1), Map.of("assessmentScoreMin", 90, "assessmentScoreMax", 80),
             Map.of("gender", "OTHER"), Map.of("educationLevel", "UNKNOWN"), Map.of("marineExperienceMin", 101),
+            Map.of("marineExperienceMax", -1), Map.of("marineExperienceMax", 101), Map.of("marineExperienceMax", "1.234"),
+            Map.of("marineExperienceMin", 5, "marineExperienceMax", 2),
             Map.of("degree", "x".repeat(201)), Map.of("page", 0), Map.of("pageSize", 101),
             Map.of("specialityId", Long.MAX_VALUE), Map.of("organizationalLevelId", Long.MAX_VALUE))) {
             var response = admin.get(query(invalid));assertThat(response.statusCode()).as(invalid + " " + response.body()).isEqualTo(400);

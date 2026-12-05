@@ -1,1 +1,41 @@
 .candidate-search-form{padding:24px}.candidate-intro{font-size:12px;color:var(--muted);line-height:2;margin:0 0 20px}.candidate-controls{border:0;padding:0;margin:0;min-width:0}.candidate-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.candidate-filter{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;margin:0}.candidate-filter legend{font-size:13px;font-weight:700;color:var(--teal);padding:0 7px}.candidate-filter>.field+.field{margin-top:16px}.candidate-range{display:grid;grid-template-columns:1fr 1fr;gap:12px}.candidate-filter .field-help{line-height:1.9;margin-top:12px}.candidate-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.candidate-results{margin-top:28px}.candidate-results h2{font-size:18px}.candidate-results .section-heading{flex-wrap:wrap;gap:12px}.candidate-degree{display:block;min-width:180px;max-width:280px;white-space:normal;overflow-wrap:anywhere;line-height:1.9}.candidate-prompt{text-align:center;color:var(--muted);padding:28px;font-size:13px}.candidate-filter input,.candidate-filter select{max-width:100%}@media(max-width:1250px){.candidate-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.candidate-filter-grid{grid-template-columns:1fr}.candidate-search-form{padding:16px}.candidate-filter{padding:12px}.candidate-actions .button{flex:1}.candidate-results .section-heading span{font-size:11px}}
+/* Keep the original open form on first visit; reveal the fold controls after searching. */
+.candidate-filter-header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.candidate-filter-header h2{font-size:15px}
+.candidate-filter-header p{font-size:11px;color:var(--muted);margin-top:2px}
+.candidate-filter-header:not([hidden])+.candidate-filter-body .candidate-filter-inner{padding-top:20px}
+.candidate-filter-body{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .28s ease,visibility 0s}
+.candidate-filter-inner{min-height:0;overflow:hidden;transition:padding-top .28s ease}
+.filters-collapsed .candidate-filter-body{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s ease,visibility 0s .28s}
+.candidate-search-form.filters-collapsed .candidate-filter-body .candidate-filter-inner{padding-top:0}
+.candidate-filter-chevron{transition:transform .28s ease}
+#candidate-filter-toggle[aria-expanded=true] .candidate-filter-chevron{transform:rotate(180deg)}
+.candidate-search-form{scroll-margin-top:16px}
+.candidate-results-heading{padding:4px 0 2px}
+.candidate-results-title{display:flex;align-items:center;gap:12px}
+.candidate-results-heading .candidate-result-count{font-size:13px;font-weight:700;color:var(--teal);background:var(--accent-soft);border-radius:24px;padding:4px 13px}
+#candidate-results-title:focus-visible{outline:2px solid var(--focus);outline-offset:5px;border-radius:4px}
+.candidate-results-table{max-height:65vh;max-height:65dvh;overscroll-behavior:contain}
+.candidate-results-table th{position:sticky;top:0;z-index:1;white-space:nowrap}
+.candidate-results-table tbody tr:focus-within{background:var(--hover)}
+@media(max-width:650px){
+  .candidate-filter-header{gap:12px;flex-wrap:wrap}
+  .candidate-filter-header .button{margin-inline-start:auto}
+  .candidate-results-heading{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  .candidate-filter-body,.filters-collapsed .candidate-filter-body,.candidate-filter-inner,.candidate-filter-chevron{transition:none}
+}
+
+.candidate-text-controls{border:0;border-bottom:1px solid var(--line);padding:0 0 22px;margin:0 0 22px;min-width:0}
+.candidate-text-row{display:flex;align-items:stretch;gap:12px}
+.candidate-text-row input{flex:1;min-width:0;width:100%}
+.candidate-text-controls .field-help{line-height:2;margin-top:10px}
+.candidate-text-controls .alert{margin-top:12px}
+.candidate-text-summary{color:var(--teal);background:var(--accent-soft);border-radius:10px;font-size:12px;padding:12px 15px;margin-top:14px;line-height:2.1;overflow-wrap:anywhere}
+.candidate-marine-range{margin-top:16px}
+@media(max-width:650px){
+  .candidate-text-row{flex-direction:column}
+  .candidate-text-row .button{align-self:flex-end}
+  .candidate-text-summary{font-size:11px}
+}

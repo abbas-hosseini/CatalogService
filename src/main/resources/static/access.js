@@ -4,7 +4,8 @@ const accessElement = id => document.getElementById(id);
 const accessEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const accessNumber = value => new Intl.NumberFormat('fa-IR').format(value);
 const accessActions = {view:'مشاهده',create:'ثبت',edit:'ویرایش',delete:'حذف',import:'ورود اکسل',manage:'مدیریت'};
-const management = {tab:'roles',roles:[],users:[],groups:[],role:null,user:null,deleting:null,busy:false};
+const accessSection = () => location.hash === '#roles' ? 'roles' : 'users';
+const management = {tab:accessSection(),roles:[],users:[],groups:[],role:null,user:null,deleting:null,busy:false};
 
 function accessMessage(id, message) { accessElement(id).textContent=message;accessElement(id).hidden=false; }
 function accessBusy(busy) {
@@ -23,12 +24,13 @@ async function loadManagement() {
   accessElement('access-loading').hidden=true;accessElement('access-panel').hidden=false;renderManagement();
 }
 function renderManagement() {
+  management.tab=accessSection();
   const roles=management.tab==='roles';
   for(const key of ['roles','users']) {
     const button=accessElement(`${key}-tab`),active=management.tab===key;
     button.className=`button ${active?'primary':'secondary'}`;button.setAttribute('aria-pressed',String(active));
   }
-  accessElement('access-list-title').textContent=roles?'نقش‌ها و مجوزها':'کاربران';
+  accessElement('access-list-title').textContent=roles?'نقش‌ها و سطوح دسترسی':'مدیریت کاربران';
   accessElement('access-add').textContent=roles?'ایجاد نقش':'ایجاد کاربر';
   accessElement('access-list').innerHTML=roles?`<table><thead><tr><th>نام نقش</th><th>توضیحات</th><th>تعداد مجوز</th><th>کاربران</th><th>عملیات</th></tr></thead><tbody>${management.roles.map(role=>`<tr><td><strong>${accessEscape(role.name)}</strong>${role.builtIn?'<span class="badge">سیستمی</span>':''}</td><td>${accessEscape(role.description||'—')}</td><td>${accessNumber(role.permissions.length)}</td><td>${accessNumber(role.userCount)}</td><td><div class="row-actions"><button class="text-button" data-role-edit="${role.id}">${role.builtIn?'مشاهده مجوزها':'ویرایش و مجوزها'}</button>${role.builtIn?'':`<button class="text-button danger-text" data-role-delete="${role.id}">حذف</button>`}</div></td></tr>`).join('')}</tbody></table>`:
     `<table><thead><tr><th>نام کاربری</th><th>نام نمایشی</th><th>ایمیل</th><th>وضعیت</th><th>نقش‌ها</th><th>عملیات</th></tr></thead><tbody>${management.users.map(user=>`<tr><td><span dir="ltr">${accessEscape(user.username)}</span></td><td>${accessEscape(user.displayName)}</td><td>${accessEscape(user.email||'—')}</td><td><span class="badge ${user.enabled?'':'gray'}">${user.enabled?'فعال':'غیرفعال'}</span></td><td>${user.roleIds.length?user.roleIds.map(id=>`<span class="badge gray">${accessEscape(management.roles.find(role=>role.id===id)?.name||'—')}</span>`).join(''):'بدون نقش'}</td><td><button class="text-button" data-user-edit="${user.id}">ویرایش و نقش‌ها</button></td></tr>`).join('')}</tbody></table>`;
@@ -117,7 +119,8 @@ accessElement('role-delete-confirm').onclick=async()=>{
   try{await auth.json(`/api/admin/roles/${management.deleting.id}`,{method:'DELETE'});accessElement('role-delete-dialog').close();accessMessage('access-success','نقش حذف شد.');await loadManagement();}
   catch(error){accessMessage(accessElement('role-delete-dialog').open?'role-delete-error':'access-error',error.message);}finally{accessBusy(false);}
 };
-for(const key of ['roles','users'])accessElement(`${key}-tab`).onclick=()=>{if(!management.busy){management.tab=key;renderManagement();}};
+for(const key of ['roles','users'])accessElement(`${key}-tab`).onclick=()=>{if(!management.busy)location.hash=key;};
+window.addEventListener('hashchange',renderManagement);
 accessElement('access-add').onclick=()=>management.tab==='roles'?openRole():openUser();
 document.querySelectorAll('[data-access-close]').forEach(button=>button.onclick=()=>{if(!management.busy)accessElement(button.dataset.accessClose).close();});
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('cancel',event=>{if(management.busy)event.preventDefault();}));

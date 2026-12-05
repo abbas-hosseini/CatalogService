@@ -59,6 +59,9 @@ public class CatalogRepository {
         if (request.marineExperienceMin() != null) {
             conditions.add("e.marine_experience >= :marine");parameters.addValue("marine", request.marineExperienceMin());
         }
+        if (request.marineExperienceMax() != null) {
+            conditions.add("e.marine_experience <= :marineMax");parameters.addValue("marineMax", request.marineExperienceMax());
+        }
         return jdbc.query("SELECT e.* FROM employees e" + (conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions))
             + " ORDER BY e.personnel_code, e.id", parameters, this::mapRow);
     }

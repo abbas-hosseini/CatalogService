@@ -12,6 +12,7 @@ public record EmployeeSearchRequest(
     @DecimalMin("0") @DecimalMax("300") @Digits(integer = 3, fraction = 2) BigDecimal experienceMax,
     @Pattern(regexp = "MALE|FEMALE") String gender,
     @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2) BigDecimal marineExperienceMin,
+    @DecimalMin("0") @DecimalMax("100") @Digits(integer = 3, fraction = 2) BigDecimal marineExperienceMax,
     @Pattern(regexp = "BELOW_DIPLOMA|DIPLOMA|ASSOCIATE|BACHELOR|MASTER|DOCTORATE") String educationLevel,
     @Size(max = 200) String degree,
     @DecimalMin("0") @Digits(integer = 100, fraction = 2) BigDecimal assessmentScoreMin,
