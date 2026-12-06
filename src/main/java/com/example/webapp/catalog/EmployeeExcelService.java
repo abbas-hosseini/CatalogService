@@ -2,7 +2,6 @@ package com.example.webapp.catalog;
 
 import jakarta.validation.Validator;
 import org.apache.poi.EncryptedDocumentException;
-import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +13,6 @@ import java.util.*;
 
 @Service
 public class EmployeeExcelService {
-    static final long MAX_BYTES = 5 * 1024 * 1024;
     static final int MAX_ROWS = 1000;
     private static final Map<String, String> LABELS = Map.ofEntries(
         Map.entry("personnelCode", "کد پرسنلی"), Map.entry("firstName", "نام"), Map.entry("lastName", "نام خانوادگی"),
@@ -36,7 +34,6 @@ public class EmployeeExcelService {
         this.repository = repository;
         this.catalog = catalog;
         this.validator = validator;
-        ZipSecureFile.setMaxEntrySize(16L * 1024 * 1024);
     }
 
     public record ImportRow(int rowNumber, Requests.Employee employee, List<String> errors) {}
@@ -55,13 +52,8 @@ public class EmployeeExcelService {
     }
 
     private ImportReport inspect(MultipartFile file) {
-        if (file.isEmpty()) throw new CatalogException(400, "فایل اکسل خالی است.");
-        if (file.getSize() > MAX_BYTES) throw new CatalogException(413, "حجم فایل باید حداکثر ۵ مگابایت باشد.");
-        String filename = Objects.requireNonNullElse(file.getOriginalFilename(), "").toLowerCase(Locale.ROOT);
-        if (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))
-            throw new CatalogException(400, "فایل اکسل با پسوند xlsx یا xls انتخاب کنید.");
         List<ImportRow> rows = new ArrayList<>();
-        try (var input = file.getInputStream(); var workbook = WorkbookFactory.create(input)) {
+        try (var workbook = ExcelUploadValidator.open(file)) {
             if (workbook.getNumberOfSheets() == 0) throw new CatalogException(400, "فایل برگه‌ای ندارد.");
             Sheet sheet = workbook.getSheetAt(0);
             if (sheet.getLastRowNum() > MAX_ROWS)

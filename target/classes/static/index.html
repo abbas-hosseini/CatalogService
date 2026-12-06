@@ -102,7 +102,7 @@
       <a class="button secondary" href="/templates/employees-import.xlsx" download>دریافت قالب اکسل</a>
       <p class="import-guide">فقط برگهٔ اول خوانده می‌شود. کد پرسنلی، نام و نام خانوادگی الزامی‌اند؛ بقیهٔ ستون‌ها اختیاری‌اند و فایل‌های قبلی نیز پذیرفته می‌شوند. تاریخ تولد، شروع به کار و استخدام را به‌صورت متن شمسی مانند ۱۴۰۳/۰۱/۰۱ وارد کنید. برای حفظ صفرهای ابتدای کد، قالب سلول را Text قرار دهید.</p>
       <p class="import-guide">مدرک تحصیلی، جنسیت و آخرین درجه دریایی را از فهرست‌های قالب انتخاب کنید. تخصص و سطح سازمانی را از گزینه‌های اطلاعات پایه در قالب انتخاب کنید؛ کد یا عنوان دقیق گزینه نیز پذیرفته می‌شود. پس از تغییر اطلاعات پایه، قالب تازه دریافت کنید. سابقه دریایی (سال) عدد بین ۰ و ۱۰۰ با حداکثر دو رقم اعشار است. راهنمای همهٔ ستون‌ها در برگهٔ «راهنما» آمده است.</p>
-      <div class="field"><label for="employee-import-file">فایل اکسل</label><input id="employee-import-file" type="file" accept=".xlsx,.xls" aria-describedby="employee-import-help"><span class="field-help" id="employee-import-help">xlsx یا xls، حداکثر ۵ مگابایت و ۱۰۰۰ ردیف اطلاعات.</span></div>
+      <div class="field"><label for="employee-import-file">فایل اکسل</label><input id="employee-import-file" type="file" accept=".xlsx,.xls" aria-describedby="employee-import-help"><span class="field-help" id="employee-import-help">xlsx یا xls بدون ماکرو، پیوست یا ارتباط خارجی؛ حداکثر ۵ مگابایت و ۱۰۰۰ ردیف. پسوند و محتوای فایل بررسی می‌شود.</span></div>
       <p class="import-guide">این بخش کارمندان جدید را ثبت می‌کند. کدهای تکراری و ردیف‌های نامعتبر باید در فایل اصلاح شوند؛ تا رفع همهٔ خطاها هیچ ردیفی ذخیره نمی‌شود. سمت‌های هر فرد را پس از ورود، در پروندهٔ او تعیین کنید.</p>
       <div id="employee-import-error" class="alert error" role="alert" hidden></div>
       <p id="employee-import-status" role="status"></p>
@@ -118,7 +118,7 @@
       <a class="button secondary" href="/templates/jobs-import.xlsx" download>دریافت قالب اکسل مشاغل</a>
       <p class="import-guide">فقط برگهٔ اول خوانده می‌شود. کد شغل، عنوان شغل و شرکت الزامی‌اند؛ کد شغل بالادست و توضیحات اختیاری‌اند. شرکت باید از قبل تعریف شده باشد؛ کد، عنوان دقیق یا گزینهٔ «کد — عنوان» شرکت پذیرفته می‌شود.</p>
       <p class="import-guide">کد بالادست باید مربوط به شغلی در همین شرکت باشد؛ می‌تواند از مشاغل موجود یا هر ردیف همین فایل باشد. ترتیب ردیف‌ها مهم نیست. برای شغل اصلی، کد بالادست را خالی بگذارید. کدها را با قالب Text وارد کنید تا صفرهای ابتدایی حفظ شوند.</p>
-      <div class="field"><label for="job-import-file">فایل اکسل مشاغل</label><input id="job-import-file" type="file" accept=".xlsx,.xls" aria-describedby="job-import-help"><span class="field-help" id="job-import-help">xlsx یا xls، حداکثر ۵ مگابایت و ۱۰۰۰ ردیف اطلاعات.</span></div>
+      <div class="field"><label for="job-import-file">فایل اکسل مشاغل</label><input id="job-import-file" type="file" accept=".xlsx,.xls" aria-describedby="job-import-help"><span class="field-help" id="job-import-help">xlsx یا xls بدون ماکرو، پیوست یا ارتباط خارجی؛ حداکثر ۵ مگابایت و ۱۰۰۰ ردیف. پسوند و محتوای فایل بررسی می‌شود.</span></div>
       <p class="import-guide">این بخش فقط مشاغل جدید را ثبت می‌کند. کد شغل در کل سامانه یکتا است. تا رفع همهٔ خطاها هیچ ردیفی ذخیره نمی‌شود؛ ثبت نهایی، همهٔ ردیف‌ها را دوباره بررسی می‌کند.</p>
       <div id="job-import-error" class="alert error" role="alert" hidden></div>
       <p id="job-import-status" role="status"></p>
@@ -134,7 +134,7 @@
       <a class="button secondary" href="/templates/courses-import.xlsx" download>دریافت قالب اکسل دوره‌ها</a>
       <p class="import-guide">کد دوره، عنوان دوره و مدت دوره (ساعت) الزامی‌اند. برگزارکننده و توضیحات اختیاری‌اند. فقط برگهٔ اول خوانده می‌شود؛ هر ردیف یک دورهٔ جدید است.</p>
       <p class="import-guide">مدت دوره باید بیشتر از صفر و حداکثر ۱۰۰۰۰ ساعت با حداکثر دو رقم اعشار باشد؛ مانند ۱۲٫۵. ارقام فارسی و انگلیسی پذیرفته می‌شوند. کدها را با قالب Text وارد کنید تا صفرهای ابتدایی حفظ شوند.</p>
-      <div class="field"><label for="course-import-file">فایل اکسل دوره‌ها</label><input id="course-import-file" type="file" accept=".xlsx,.xls" aria-describedby="course-import-help"><span class="field-help" id="course-import-help">xlsx یا xls، حداکثر ۵ مگابایت و ۱۰۰۰ ردیف اطلاعات.</span></div>
+      <div class="field"><label for="course-import-file">فایل اکسل دوره‌ها</label><input id="course-import-file" type="file" accept=".xlsx,.xls" aria-describedby="course-import-help"><span class="field-help" id="course-import-help">xlsx یا xls بدون ماکرو، پیوست یا ارتباط خارجی؛ حداکثر ۵ مگابایت و ۱۰۰۰ ردیف. پسوند و محتوای فایل بررسی می‌شود.</span></div>
       <p class="import-guide">کدهای تکراری پذیرفته نمی‌شوند. تا رفع همهٔ خطاها هیچ ردیفی ذخیره نمی‌شود؛ ثبت نهایی همهٔ ردیف‌ها را دوباره بررسی می‌کند.</p>
       <div id="course-import-error" class="alert error" role="alert" hidden></div>
       <p id="course-import-status" role="status"></p>
