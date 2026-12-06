@@ -38,6 +38,11 @@ class SecurityApiTests {
         for (String path : List.of("/api/employees", "/api/employees/import", "/api/employees/import/preview", "/api/account/password"))
             assertThat(client.write("POST",path,Map.of(),true).statusCode()).isEqualTo(401);
         assertThat(client.get("/login.html").statusCode()).isEqualTo(200);
+        for (String path : List.of("/images.jfif", "/mitd.jfif")) {
+            var logo=client.http.send(HttpRequest.newBuilder(client.uri(path)).GET().build(),HttpResponse.BodyHandlers.ofByteArray());
+            assertThat(logo.statusCode()).as(path).isEqualTo(200);
+            assertThat(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(logo.body()))).as(path).isNotNull();
+        }
         assertThat(client.get("/api/auth/captcha").headers().firstValue("Cache-Control").orElse("")).contains("no-store");
     }
 
